@@ -1,6 +1,6 @@
 # Developer guide
 
-The implementation, its examples, and its tests are one story in `nbs/00_core.ipynb`; read it top to bottom. This file holds the context around it: which protocol era is implemented and why, what is deliberately absent, and where the design came from.
+The implementation, its examples, and its tests are one story in `ship/00_core.ipynb`; read it top to bottom. This file holds the context around it: which protocol era is implemented and why, what is deliberately absent, and where the design came from.
 
 ## Protocol era
 

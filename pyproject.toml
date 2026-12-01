@@ -27,17 +27,24 @@ Documentation = "https://AnswerDotAI.github.io/mcpmini/"
 [project.scripts]
 mcpmini = "mcpmini.core:main"
 
-[project.entry-points.nbdev]
-mcpmini = "mcpmini._modidx:d"
 
+[project.entry-points.fastship]
+mcpmini = "mcpmini._modidx:d"
 [tool.setuptools.dynamic]
 version = {attr = "mcpmini.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["mcpmini"]
 
-[tool.nbdev]
-to_meta = ["export"]
-
 [tool.chkstyle]
 skip_paths = ["_modidx.py"]
+
+[tool.fastship]
+to-meta = ["export"]
+math = "dollars"
+title = "mcpmini"
+site-url = "https://AnswerDotAI.github.io/mcpmini"
+description = "A small readable MCP library for serving Python functions as tools and calling MCP servers"
+open-graph = true
+twitter-card = true
+toc = true
