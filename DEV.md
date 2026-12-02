@@ -45,7 +45,7 @@ Capability and policy are separated: `create_app` takes whatever token it's give
 
 ## Tests
 
-The notebook is the executable tutorial (`nbdev-test`, safe: servers bind loopback ephemeral ports only, and everything token-spending is `#| eval: false`). Focused pytest files hold protocol edge and error matrices that would obscure that story. Interop runs against the official SDK in both directions — its client against our server, our client against FastMCP — because self-consistency proves nothing about the wire. The live sections drive Claude Code's real client headless via the Agent SDK (stdio via the installed `mcpmini` script, HTTP with a bearer header); rerun them manually when the protocol or Claude Code moves. The `mcp` dev dep exists for the interop cells.
+The notebook is the executable tutorial (`ship-test`, safe: servers bind loopback ephemeral ports only, and everything token-spending is `#| eval: false`). Focused pytest files hold protocol edge and error matrices that would obscure that story. Interop runs against the official SDK in both directions — its client against our server, our client against FastMCP — because self-consistency proves nothing about the wire. The live sections drive Claude Code's real client headless via the Agent SDK (stdio via the installed `mcpmini` script, HTTP with a bearer header); rerun them manually when the protocol or Claude Code moves. The `mcp` dev dep exists for the interop cells.
 
 ## Consumers
 
