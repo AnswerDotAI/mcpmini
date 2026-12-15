@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.6
+
+### New Features
+
+- Add Unix domain socket support and client kwargs forwarding to HTTPTransport ([#9](https://github.com/AnswerDotAI/mcpmini/pull/9)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.5
 
 ### New Features
