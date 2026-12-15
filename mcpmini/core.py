@@ -36,6 +36,7 @@ __all__ = ['PROTO_VERSIONS', 'jreq', 'jtool', 'jresp', 'jerr', 'send_jmsg', 'rec
 # %% #da4d26dd
 import asyncio, contextlib, contextvars, httpx, importlib.util, inspect, json, secrets, socket, sys, traceback
 from fastcore.utils import *
+from fastcore.net import split_uds_url
 from fastcore.meta import delegates
 from fastcore.script import call_parse
 from fastcore.funccall import get_schema, mk_tool
@@ -312,16 +313,23 @@ class StdioTransport:
 # %% #14f34bd4
 class HTTPTransport:
     "JSON-RPC to a streamable HTTP endpoint, one POST per message"
+    @delegates(httpx.AsyncClient)
     def __init__(self,
         url, # The MCP endpoint, e.g. 'http://127.0.0.1:8000/mcp'
         token=None, # Bearer token to send with every request
         http_client=None, # An `httpx.AsyncClient` to use, e.g. over `httpx.ASGITransport`; a fresh one if None
+        **kwargs,
     ):
         self.headers = {'Accept': 'application/json, text/event-stream'}
         if token: self.headers['Authorization'] = f'Bearer {token}'
-        self.url,self.client,self.sess,self.proto = url,http_client,None,None
+        url,self._uds = split_uds_url(url)
+        if self._uds and http_client is not None: raise ValueError("UDS URLs cannot be used with a custom `http_client`")
+        self.url,self.client,self._client_kw,self.sess,self.proto = url,http_client,kwargs,None,None
     async def start(self):
-        if self.client is None: self.client = httpx.AsyncClient()
+        if self.client is None:
+            kw = dict(self._client_kw)
+            if self._uds: kw['transport'] = httpx.AsyncHTTPTransport(uds=self._uds)
+            self.client = httpx.AsyncClient(**kw)
     def _request_headers(self):
         h = dict(self.headers)
         if self.sess: h['Mcp-Session-Id'] = self.sess
