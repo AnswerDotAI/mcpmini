@@ -34,7 +34,7 @@ __all__ = ['PROTO_VERSIONS', 'jreq', 'jtool', 'jresp', 'jerr', 'send_jmsg', 'rec
            'MCPClient', 'load_server', 'main']
 
 # %% #da4d26dd
-import asyncio, contextlib, contextvars, httpx, importlib.util, inspect, json, secrets, socket, sys, traceback
+import asyncio, contextlib, contextvars, httpx, importlib.metadata, importlib.util, inspect, json, secrets, socket, sys, traceback
 from fastcore.utils import *
 from fastcore.net import split_uds_url
 from fastcore.meta import delegates
@@ -43,7 +43,8 @@ from fastcore.funccall import get_schema, mk_tool
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
-from . import __version__
+
+_version = importlib.metadata.version('mcpmini')
 
 
 # %% #f1034348
@@ -88,7 +89,7 @@ class MCPServer:
     def __init__(self,
         name, # Server name reported to clients
         tools=(), # Functions (sync or async) exposed as tools, described by their docments
-        version=__version__, # Server version reported to clients
+        version=_version, # Server version reported to clients
         instructions=None, # Optional guidance forwarded to the client's model
     ):
         self.name,self.version,self.instructions = name,version,instructions
@@ -376,7 +377,7 @@ class MCPClient:
         "Handshake, then bind the server's tools; returns `self`"
         await self.tr.start()
         self.info = await self.rpc('initialize', protocolVersion=PROTO_VERSIONS[0], capabilities={},
-            clientInfo=dict(name='mcpmini', version=__version__))
+            clientInfo=dict(name='mcpmini', version=_version))
         self.tr.proto = self.info['protocolVersion']
         await self.tr.send(jreq('notifications/initialized'))
         for t in (await self.rpc('tools/list'))['tools']: self.tools[t['name']] = mk_tool(self.call_text, dict2obj(t))

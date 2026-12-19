@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcpmini"
-dynamic = ["version"]
 description = "A small readable MCP library for serving Python functions as tools and calling MCP servers"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,6 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
 ]
 dependencies = ["fastcore>=2.3.21", "httpx>=0.28.1", "starlette>=1.3.1", "uvicorn>=0.52.0"]
+version = "0.0.7"
 
 [project.optional-dependencies]
 dev = ["mcp>=1.29,<2", "pytest"]
@@ -30,9 +30,6 @@ mcpmini = "mcpmini.core:main"
 
 [project.entry-points.fastship]
 mcpmini = "mcpmini._modidx:d"
-[tool.setuptools.dynamic]
-version = {attr = "mcpmini.__version__"}
-
 [tool.setuptools.packages.find]
 include = ["mcpmini"]
 
