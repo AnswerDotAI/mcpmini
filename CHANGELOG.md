@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.7
+
+### Bug Fixes
+
+- Parse all SSE line endings ([#10](https://github.com/AnswerDotAI/mcpmini/pull/10)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.6
 
 ### New Features
