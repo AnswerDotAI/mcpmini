@@ -271,11 +271,9 @@ async def serve_mcp(
 # %% #708b638f
 def sse_data(text):
     "JSON messages from the `data:` lines of SSE body `text`"
-    res = []
-    for ev in text.split('\n\n'):
-        data = '\n'.join(l[5:].lstrip() for l in ev.splitlines() if l.startswith('data:'))
-        if data: res.append(json.loads(data))
-    return res
+    def data(event): return '\n'.join(l[5:].lstrip() for l in event.split('\n') if l.startswith('data:'))
+    events = re.sub(r'\r\n?', '\n', text).split('\n\n')
+    return [json.loads(d) for d in map(data, events) if d]
 
 # %% #719e1780
 class StdioTransport:
