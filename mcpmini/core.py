@@ -137,6 +137,8 @@ async def dispatch(self:MCPServer, msg, requester=None):
     except Exception as e: return jerr(id, -32603, f'{type(e).__name__}: {e}')
 
 # %% #2902d96d
+_stdio_limit = 16*1024**2
+
 class StdioPeer:
     "A small JSON-RPC peer connected to `serve_stdio`, for examples and protocol tests."
     def __init__(self, reader, writer): self.reader,self.writer,self.id = reader,writer,0
@@ -162,8 +164,8 @@ class StdioPeer:
 async def stdio_peer(srv):
     "An in-process `StdioPeer` speaking the real newline-delimited wire protocol to `srv`."
     server_sock,client_sock = socket.socketpair()
-    server_reader,server_writer = await asyncio.open_connection(sock=server_sock)
-    client_reader,client_writer = await asyncio.open_connection(sock=client_sock)
+    server_reader,server_writer = await asyncio.open_connection(sock=server_sock, limit=_stdio_limit)
+    client_reader,client_writer = await asyncio.open_connection(sock=client_sock, limit=_stdio_limit)
     task = asyncio.create_task(serve_stdio(srv, server_reader, server_writer))
     try: yield StdioPeer(client_reader, client_writer)
     finally:
@@ -178,7 +180,7 @@ async def stdio_peer(srv):
 # %% #51ec1075
 async def _stdio_streams():
     loop = asyncio.get_running_loop()
-    reader = asyncio.StreamReader()
+    reader = asyncio.StreamReader(limit=_stdio_limit)
     await loop.connect_read_pipe(lambda: asyncio.StreamReaderProtocol(reader), sys.stdin)
     tr,pr = await loop.connect_write_pipe(asyncio.streams.FlowControlMixin, sys.stdout)
     return reader,asyncio.StreamWriter(tr, pr, None, loop)
@@ -287,7 +289,7 @@ class StdioTransport:
         self.argv,self.env,self.cwd,self.on_request,self.p,self.proto = argv,env,cwd,on_request,None,None
     async def start(self):
         self.p = await asyncio.create_subprocess_exec(*self.argv, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-            env=self.env, cwd=self.cwd)
+            env=self.env, cwd=self.cwd, limit=_stdio_limit)
     async def _answer(self, msg):
         try:
             if self.on_request is None: raise RuntimeError(f"no handler for server request {msg['method']}")
