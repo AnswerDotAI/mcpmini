@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.8
+
+### Bug Fixes
+
+- Accept JSON-RPC messages up to 16 MiB over stdio ([#11](https://github.com/AnswerDotAI/mcpmini/pull/11)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.7
 
 ### Bug Fixes
