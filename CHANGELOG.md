@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.9
+
+### Bug Fixes
+
+- Reject malformed bearer credentials and invalid transports cleanly ([#12](https://github.com/AnswerDotAI/mcpmini/pull/12)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.8
 
 ### Bug Fixes
