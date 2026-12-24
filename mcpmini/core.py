@@ -230,12 +230,12 @@ def auth_app(
     token, # The bearer token every request must carry
 ):
     "Wrap `app` to reject requests whose `Authorization` bearer token doesn't match `token`"
+    expected = b'Bearer ' + token.encode()
+    unauthorized = Response('unauthorized', status_code=401, headers={'WWW-Authenticate':'Bearer'})
     async def _f(scope, receive, send):
         if scope['type']=='http':
-            hdr = dict(scope.get('headers') or ()).get(b'authorization', b'').decode()
-            if not (hdr.startswith('Bearer ') and secrets.compare_digest(hdr[7:], token)):
-                await send(dict(type='http.response.start', status=401, headers=[(b'www-authenticate', b'Bearer')]))
-                return await send(dict(type='http.response.body', body=b'unauthorized'))
+            hdr = dict(scope.get('headers') or ()).get(b'authorization', b'')
+            if not secrets.compare_digest(hdr, expected): return await unauthorized(scope, receive, send)
         await app(scope, receive, send)
     return _f
 
@@ -422,7 +422,7 @@ def main(
     path:str='/mcp', # Endpoint path, for http
 ):
     "Serve a Python file's docmented functions as an MCP server"
-    srv = load_server(tools)
-    if transport=='stdio': asyncio.run(serve_stdio(srv))
-    elif transport in ('http','streamable-http'): asyncio.run(serve_mcp(srv, host=host, port=port, token=token, no_token=no_token, path=path))
+    if transport=='stdio': serve = serve_stdio
+    elif transport in ('http','streamable-http'): serve = partial(serve_mcp, host=host, port=port, token=token, no_token=no_token, path=path)
     else: raise ValueError(f'unknown transport: {transport}')
+    asyncio.run(serve(load_server(tools)))
