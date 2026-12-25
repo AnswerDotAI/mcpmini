@@ -36,7 +36,7 @@ __all__ = ['PROTO_VERSIONS', 'jreq', 'jtool', 'jresp', 'jerr', 'send_jmsg', 'rec
 # %% #da4d26dd
 import asyncio, contextlib, contextvars, httpx, importlib.metadata, importlib.util, inspect, json, secrets, socket, sys, traceback
 from fastcore.utils import *
-from fastcore.net import split_uds_url
+from fastcore.net import split_uds_url, http_media_type
 from fastcore.meta import delegates
 from fastcore.script import call_parse
 from fastcore.funccall import get_schema, mk_tool
@@ -323,14 +323,14 @@ class HTTPTransport:
     ):
         self.headers = {'Accept': 'application/json, text/event-stream'}
         if token: self.headers['Authorization'] = f'Bearer {token}'
-        url,self._uds = split_uds_url(url)
-        if self._uds and http_client is not None: raise ValueError("UDS URLs cannot be used with a custom `http_client`")
-        self.url,self.client,self._client_kw,self.sess,self.proto = url,http_client,kwargs,None,None
+        self.url,uds = split_uds_url(url)
+        if uds:
+            if http_client is not None: raise ValueError("UDS URLs cannot be used with a custom `http_client`")
+            kwargs['transport'] = httpx.AsyncHTTPTransport(uds=uds)
+        self.client,self._client_kw = http_client,kwargs
+        self.sess = self.proto = None
     async def start(self):
-        if self.client is None:
-            kw = dict(self._client_kw)
-            if self._uds: kw['transport'] = httpx.AsyncHTTPTransport(uds=self._uds)
-            self.client = httpx.AsyncClient(**kw)
+        if self.client is None: self.client = httpx.AsyncClient(**self._client_kw)
     def _request_headers(self):
         h = dict(self.headers)
         if self.sess: h['Mcp-Session-Id'] = self.sess
@@ -341,7 +341,7 @@ class HTTPTransport:
         r.raise_for_status()
         if sid := r.headers.get('mcp-session-id'): self.sess = sid
         if 'id' not in msg: return None
-        if r.headers.get('content-type','').startswith('text/event-stream'):
+        if http_media_type(r)=='text/event-stream':
             return first(m for m in sse_data(r.text) if m.get('id')==msg['id'])
         return r.json()
     async def delete(self):
