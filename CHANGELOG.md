@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.10
+
+### Bug Fixes
+
+- Recognize event streams regardless of Content-Type capitalization ([#13](https://github.com/AnswerDotAI/mcpmini/pull/13)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.9
 
 ### Bug Fixes
