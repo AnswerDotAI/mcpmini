@@ -33,7 +33,7 @@ Upgrade paths that stay optional extensions/patterns, relevant to the kernel-ser
 - `subscriptions/listen` replaces the old GET stream for change notifications; we emit none today, so nothing is lost by ignoring it until there's something to notify.
 ## Deliberately absent
 
-- **Session minting** (`Mcp-Session-Id`): legal to omit in the old era, removed in 2026-07-28. The client echoes ids from servers that mint (the FastMCP interop test covers this).
+- **Session minting** (`Mcp-Session-Id`): legal to omit in the old era, removed in 2026-07-28. The client echoes ids from servers that mint (the SDK server example covers this).
 - **SSE response streaming, server side**: a server may answer any POST with plain JSON, and this one always does. Consequently the current server-initiated elicitation path is stdio-only; HTTP needs MRTR or streaming before it can carry interaction during a call. The client parses SSE bodies, since other servers send them.
 - **OAuth**: auth is a static bearer token in raw ASGI middleware (`auth_app`, constant-time compare). The SDK's `token_verifier`/`AuthSettings` model an OAuth resource server, which is ceremony for a personal token. This design (and the token flag conventions) comes from clikernel PR #25.
 - **Sampling, roots, logging**: deprecated in 2026-07-28; new implementations shouldn't add them. Elicitation remains because current stdio clients need it for request-scoped user input.
@@ -45,7 +45,7 @@ Capability and policy are separated: `create_app` takes whatever token it's give
 
 ## Tests
 
-The notebook is the executable tutorial (`ship-test`, safe: servers bind loopback ephemeral ports only, and everything token-spending is `#| eval: false`). Focused pytest files hold protocol edge and error matrices that would obscure that story. Interop runs against the official SDK in both directions — its client against our server, our client against FastMCP — because self-consistency proves nothing about the wire. The live sections drive Claude Code's real client headless via the Agent SDK (stdio via the installed `mcpmini` script, HTTP with a bearer header); rerun them manually when the protocol or Claude Code moves. The `mcp` dev dep exists for the interop cells.
+The notebook is the executable tutorial (`ship-test`, safe: servers bind loopback ephemeral ports only, and everything token-spending is `#| eval: false`). Focused pytest files hold protocol edge and error matrices that would obscure that story. The interoperability examples use the official Python SDK 2.x as both client and server. Its client calls our tools, then our client calls the SDK's `MCPServer`. The live sections drive Claude Code's real client headless via the Agent SDK (stdio via the installed `mcpmini` script, HTTP with a bearer header); rerun them manually when the protocol or Claude Code moves. The `mcp` dev dep exists for the interop cells.
 
 ## Consumers
 

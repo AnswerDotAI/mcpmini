@@ -65,6 +65,10 @@ def jerr(id, code, message):
     "JSON-RPC error reply; MCP uses -32601 for unknown methods, -32602 for bad params, -32603 for handler failures"
     return dict(jsonrpc='2.0', id=id, error=dict(code=code, message=message))
 
+def _result(resp):
+    if 'error' in resp: raise RuntimeError(f"{resp['error']['code']}: {resp['error']['message']}")
+    return resp['result']
+
 # %% #592786db
 async def send_jmsg(writer, msg):
     "Write one newline-delimited JSON message."
@@ -193,20 +197,17 @@ async def serve_stdio(
     "Serve `srv` over newline-delimited JSON-RPC until EOF, dispatching messages concurrently"
     if reader is None: reader,writer = await _stdio_streams()
     tasks,pending,wlock = set(),{},asyncio.Lock()
-    request_id = 0
+    ids = itertools.count(1)
     async def _write(msg):
         async with wlock: await send_jmsg(writer, msg)
     async def _request(method, params):
-        nonlocal request_id
-        request_id += 1
-        id = f'server-{request_id}'
+        if reader.at_eof(): raise EOFError('MCP client closed')
+        id = f'server-{next(ids)}'
         fut = pending[id] = asyncio.get_running_loop().create_future()
-        await _write(jreq(method, id, **params))
         try:
-            resp = await fut
-            if 'error' in resp: raise RuntimeError(f"{resp['error']['code']}: {resp['error']['message']}")
-            return resp['result']
-        finally: pending.pop(id, None)
+            await _write(jreq(method, id, **params))
+            return _result(await fut)
+        finally: del pending[id]
     async def _one(msg):
         resp = jerr(None, -32700, 'Parse error') if msg is None else await srv.dispatch(msg, _request)
         if resp is not None: await _write(resp)
@@ -370,17 +371,19 @@ class MCPClient:
     async def rpc(self, method, **params):
         "One request round trip, returning its `result`; raises on an error reply"
         self._id += 1
-        resp = await self.tr.send(jreq(method, self._id, **params))
-        if 'error' in resp: raise RuntimeError(f"{resp['error']['code']}: {resp['error']['message']}")
-        return resp['result']
+        return _result(await self.tr.send(jreq(method, self._id, **params)))
     async def start(self):
         "Handshake, then bind the server's tools; returns `self`"
         await self.tr.start()
-        self.info = await self.rpc('initialize', protocolVersion=PROTO_VERSIONS[0], capabilities={},
-            clientInfo=dict(name='mcpmini', version=_version))
-        self.tr.proto = self.info['protocolVersion']
-        await self.tr.send(jreq('notifications/initialized'))
-        for t in (await self.rpc('tools/list'))['tools']: self.tools[t['name']] = mk_tool(self.call_text, dict2obj(t))
+        try:
+            self.info = await self.rpc('initialize', protocolVersion=PROTO_VERSIONS[0], capabilities={},
+                clientInfo=dict(name='mcpmini', version=_version))
+            self.tr.proto = self.info['protocolVersion']
+            await self.tr.send(jreq('notifications/initialized'))
+            for t in (await self.rpc('tools/list'))['tools']: self.tools[t['name']] = mk_tool(self.call_text, dict2obj(t))
+        except BaseException:
+            await self.tr.aclose()
+            raise
         return self
     async def call_tool(self, name, **kw):
         "The raw `tools/call` result dict"
