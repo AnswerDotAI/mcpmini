@@ -20,7 +20,8 @@ Define a Python function with type annotations and docments, the comments beside
 
 ```python
 from mcpmini.core import MCPServer, MCPClient, serve_stdio, serve_mcp
-import asyncio, socket
+from fastcore.net import free_port, wait_port_async
+import asyncio
 ```
 
 ```python
@@ -56,14 +57,11 @@ claude mcp add --transport http demo http://127.0.0.1:8000/mcp -H "Authorization
 [`MCPClient`](https://AnswerDotAI.github.io/mcpmini/core.html#mcpclient) exposes server tools as bound Python functions. The following example starts a local server and calls its `fahrenheit` tool:
 
 ```python
-def free_port():
-    with socket.socket() as s:
-        s.bind(('127.0.0.1', 0))
-        return s.getsockname()[1]
-port = free_port()
+host = '127.0.0.1'
+port = free_port(host)
 task = asyncio.create_task(serve_mcp(srv, port=port, token='S'))
-await asyncio.sleep(0.2)
-async with MCPClient.http(f'http://127.0.0.1:{port}/mcp', token='S') as c: res = await c.tools.fahrenheit(celsius=100)
+await wait_port_async(port, host=host)
+async with MCPClient.http(f'http://{host}:{port}/mcp', token='S') as c: res = await c.tools.fahrenheit(celsius=100)
 task.cancel()
 res
 ```
