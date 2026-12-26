@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.11
+
+### Bug Fixes
+
+- Close failed MCP connections and handle clients that disconnect over stdio ([#14](https://github.com/AnswerDotAI/mcpmini/pull/14)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.10
 
 ### Bug Fixes
