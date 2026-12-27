@@ -341,7 +341,7 @@ class HTTPTransport:
         r = await self.client.post(self.url, json=msg, headers=self._request_headers())
         r.raise_for_status()
         if sid := r.headers.get('mcp-session-id'): self.sess = sid
-        if 'id' not in msg: return None
+        if 'id' not in msg or (r.status_code == 202 and not r.content): return None
         if http_media_type(r)=='text/event-stream':
             return first(m for m in sse_data(r.text) if m.get('id')==msg['id'])
         return r.json()
