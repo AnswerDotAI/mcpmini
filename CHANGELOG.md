@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.12
+
+### Bug Fixes
+
+- Accept empty HTTP 202 responses without decoding JSON ([#15](https://github.com/AnswerDotAI/mcpmini/pull/15)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.11
 
 ### Bug Fixes
