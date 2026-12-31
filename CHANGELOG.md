@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.0.13
+
+### Bug Fixes
+
+- Allow MCP tools to take an argument called name ([#16](https://github.com/AnswerDotAI/mcpmini/pull/16)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.0.12
 
 ### Bug Fixes
