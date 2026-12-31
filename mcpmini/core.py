@@ -55,9 +55,9 @@ def jreq(method, id=None, **params):
     if params: res['params'] = params
     return res
 
-def jtool(name, id=1, **arguments):
+def jtool(name, /, id=1, **kwargs):
     "A `tools/call` request; omitted arguments become an empty object."
-    return jreq('tools/call', id, name=name, arguments=arguments)
+    return jreq('tools/call', id, name=name, arguments=kwargs)
 
 # %% #9bb22983
 def jresp(id, result): return dict(jsonrpc='2.0', id=id, result=result)
@@ -158,9 +158,9 @@ class StdioPeer:
     async def request(self, method, **params):
         await self.send_request(method, **params)
         return await self.recv()
-    async def send_call(self, name, **arguments): return await self.send_request('tools/call', name=name, arguments=arguments)
-    async def call(self, name, **arguments):
-        await self.send_call(name, **arguments)
+    async def send_call(self, name, /, **kwargs): return await self.send_request('tools/call', name=name, arguments=kwargs)
+    async def call(self, name, /, **kwargs):
+        await self.send_call(name, **kwargs)
         return await self.recv()
     async def reply(self, request, result): await self.send(jresp(request['id'], result))
 
@@ -385,12 +385,12 @@ class MCPClient:
             await self.tr.aclose()
             raise
         return self
-    async def call_tool(self, name, **kw):
+    async def call_tool(self, name, /, **kwargs):
         "The raw `tools/call` result dict"
-        return await self.rpc('tools/call', name=name, arguments=kw)
-    async def call_text(self, name, **kw):
+        return await self.rpc('tools/call', name=name, arguments=kwargs)
+    async def call_text(self, name, /, **kwargs):
         "The text of a `tools/call` reply; raises if the tool errored"
-        res = await self.call_tool(name, **kw)
+        res = await self.call_tool(name, **kwargs)
         txt = '\n'.join(c['text'] for c in res.get('content',[]) if c.get('type')=='text')
         if res.get('isError'): raise RuntimeError(txt)
         return txt
